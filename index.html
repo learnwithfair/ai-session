@@ -1,0 +1,2175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Tools & Usage — Session Presentation</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #111118;
+        --surface2: #1a1a24;
+        --border: rgba(255, 255, 255, 0.08);
+        --text: #f0eff8;
+        --muted: rgba(240, 239, 248, 0.45);
+        --accent: #7c6fff;
+        --accent2: #ff6b6b;
+        --accent3: #4ecdc4;
+        --accent4: #ffd93d;
+        --accent5: #6bcb77;
+        --accent6: #f7931e;
+        --mono: "DM Mono", monospace;
+        --display: "Manrope", sans-serif;
+        --serif: "Instrument Serif", serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-snap-type: y mandatory;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--display);
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      /* Custom cursor */
+      .cursor {
+        width: 12px;
+        height: 12px;
+        background: var(--accent);
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition:
+          transform 0.1s,
+          width 0.2s,
+          height 0.2s,
+          background 0.2s;
+        mix-blend-mode: screen;
+      }
+      .cursor-ring {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(124, 111, 255, 0.4);
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition:
+          transform 0.15s ease-out,
+          width 0.2s,
+          height 0.2s;
+      }
+
+      /* Slide system */
+      .slide {
+        min-height: 100vh;
+        scroll-snap-align: start;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 80px;
+        overflow: hidden;
+      }
+
+      /* Navigation */
+      #nav {
+        position: fixed;
+        right: 32px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 100;
+      }
+      .nav-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .nav-dot.active {
+        background: var(--accent);
+        transform: scale(1.8);
+      }
+      .nav-dot:hover {
+        background: rgba(255, 255, 255, 0.6);
+      }
+
+      /* Progress bar */
+      #progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--accent3));
+        z-index: 200;
+        transition: width 0.4s ease;
+      }
+
+      /* Slide counter */
+      #counter {
+        position: fixed;
+        bottom: 28px;
+        right: 36px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        z-index: 100;
+        letter-spacing: 0.1em;
+      }
+
+      /* Key hint */
+      #hint {
+        position: fixed;
+        bottom: 28px;
+        left: 36px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        z-index: 100;
+        letter-spacing: 0.05em;
+      }
+
+      /* ─── SLIDE 0: TITLE ─── */
+      #s0 {
+        background: var(--bg);
+        justify-content: space-between;
+        padding-top: 80px;
+        padding-bottom: 80px;
+      }
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(124, 111, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(124, 111, 255, 0.04) 1px, transparent 1px);
+        background-size: 60px 60px;
+        mask-image: radial-gradient(
+          ellipse 80% 70% at 20% 30%,
+          black 30%,
+          transparent 70%
+        );
+      }
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+      }
+      .orb1 {
+        width: 500px;
+        height: 500px;
+        background: rgba(124, 111, 255, 0.15);
+        top: -100px;
+        left: -100px;
+      }
+      .orb2 {
+        width: 400px;
+        height: 400px;
+        background: rgba(78, 205, 196, 0.08);
+        bottom: -50px;
+        right: 200px;
+      }
+      .orb3 {
+        width: 200px;
+        height: 200px;
+        background: rgba(255, 107, 107, 0.1);
+        top: 40%;
+        right: 100px;
+      }
+
+      .title-eyebrow {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        opacity: 0;
+        animation: fadeUp 0.6s 0.2s forwards;
+      }
+      .title-main {
+        font-size: clamp(52px, 7vw, 96px);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+        opacity: 0;
+        animation: fadeUp 0.7s 0.4s forwards;
+      }
+      .title-main .line2 {
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(240, 239, 248, 0.3);
+        font-style: italic;
+        font-family: var(--serif);
+      }
+      .title-main .highlight {
+        position: relative;
+        display: inline-block;
+      }
+      .title-main .highlight::after {
+        content: "";
+        position: absolute;
+        bottom: 4px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
+        animation: scaleX 0.5s 1.2s forwards;
+      }
+      .title-sub {
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 32px;
+        max-width: 480px;
+        line-height: 1.6;
+        opacity: 0;
+        animation: fadeUp 0.6s 0.7s forwards;
+      }
+      .title-meta {
+        display: flex;
+        gap: 32px;
+        margin-top: 60px;
+        opacity: 0;
+        animation: fadeUp 0.6s 0.9s forwards;
+      }
+      .meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .meta-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .meta-value {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .agenda-preview {
+        position: absolute;
+        right: 80px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        opacity: 0;
+        animation: fadeIn 0.8s 1.1s forwards;
+      }
+      .agenda-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        border: 0.5px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.02);
+        font-size: 13px;
+        color: var(--muted);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s;
+      }
+      .agenda-item:hover {
+        color: var(--text);
+        border-color: rgba(124, 111, 255, 0.3);
+      }
+      .agenda-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .agenda-num {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        margin-left: auto;
+      }
+
+      /* ─── SEGMENT SLIDES ─── */
+      .seg-label {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .seg-number {
+        font-size: 120px;
+        font-weight: 800;
+        line-height: 1;
+        position: absolute;
+        right: 60px;
+        top: 40px;
+        opacity: 0.04;
+        letter-spacing: -0.04em;
+        font-family: var(--display);
+        user-select: none;
+      }
+      .slide-title {
+        font-size: clamp(36px, 4.5vw, 64px);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+      }
+      .slide-tagline {
+        font-size: 16px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-bottom: 48px;
+      }
+
+      /* Content grid */
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        max-width: 1000px;
+      }
+      .content-grid.three {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .content-grid.full {
+        grid-template-columns: 1fr;
+        max-width: 700px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 0.5px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 24px;
+        position: relative;
+        overflow: hidden;
+        transition:
+          border-color 0.3s,
+          transform 0.3s;
+      }
+      .card:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.08),
+          transparent
+        );
+      }
+      .card-icon {
+        font-size: 20px;
+        margin-bottom: 10px;
+        display: block;
+      }
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: var(--text);
+      }
+      .card-desc {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      /* Code block */
+      .code-block {
+        background: #0d0d14;
+        border: 0.5px solid var(--border);
+        border-radius: 10px;
+        padding: 20px 24px;
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.7;
+        position: relative;
+        overflow: hidden;
+      }
+      .code-block::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 32px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 0.5px solid var(--border);
+      }
+      .code-dots {
+        position: absolute;
+        top: 10px;
+        left: 16px;
+        display: flex;
+        gap: 6px;
+      }
+      .code-dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .code-dots span:nth-child(1) {
+        background: #ff5f56;
+      }
+      .code-dots span:nth-child(2) {
+        background: #ffbd2e;
+      }
+      .code-dots span:nth-child(3) {
+        background: #27c93f;
+      }
+      .code-content {
+        margin-top: 20px;
+      }
+      .cm {
+        color: #666;
+      }
+      .ck {
+        color: #c792ea;
+      }
+      .cs {
+        color: #c3e88d;
+      }
+      .cv {
+        color: #82aaff;
+      }
+      .cn {
+        color: #f78c6c;
+      }
+      .cg {
+        color: var(--accent3);
+      }
+
+      /* Pill tags */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 100px;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        border: 0.5px solid;
+      }
+      .pill-purple {
+        background: rgba(124, 111, 255, 0.1);
+        color: var(--accent);
+        border-color: rgba(124, 111, 255, 0.3);
+      }
+      .pill-red {
+        background: rgba(255, 107, 107, 0.1);
+        color: var(--accent2);
+        border-color: rgba(255, 107, 107, 0.3);
+      }
+      .pill-teal {
+        background: rgba(78, 205, 196, 0.1);
+        color: var(--accent3);
+        border-color: rgba(78, 205, 196, 0.3);
+      }
+      .pill-yellow {
+        background: rgba(255, 217, 61, 0.1);
+        color: var(--accent4);
+        border-color: rgba(255, 217, 61, 0.3);
+      }
+      .pill-green {
+        background: rgba(107, 203, 119, 0.1);
+        color: var(--accent5);
+        border-color: rgba(107, 203, 119, 0.3);
+      }
+      .pill-orange {
+        background: rgba(247, 147, 30, 0.1);
+        color: var(--accent6);
+        border-color: rgba(247, 147, 30, 0.3);
+      }
+
+      /* Big stat */
+      .stat-row {
+        display: flex;
+        gap: 32px;
+        margin: 32px 0;
+      }
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .stat-val {
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .stat-label {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      /* Highlight box */
+      .highlight-box {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 111, 255, 0.1),
+          rgba(78, 205, 196, 0.05)
+        );
+        border: 1px solid rgba(124, 111, 255, 0.25);
+        border-radius: 12px;
+        padding: 20px 24px;
+      }
+
+      /* Token visual */
+      .token-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 16px 0;
+      }
+      .token {
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid;
+      }
+
+      /* Comparison table */
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      .compare-table th {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 8px 16px;
+        text-align: left;
+        border-bottom: 0.5px solid var(--border);
+      }
+      .compare-table td {
+        padding: 12px 16px;
+        border-bottom: 0.5px solid rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+      }
+      .compare-table td:first-child {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .compare-table tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .winner {
+        color: var(--accent5) !important;
+        font-weight: 600;
+      }
+
+      /* Prompt formula visual */
+      .formula-row {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 20px 0;
+      }
+      .formula-part {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .formula-plus {
+        font-size: 20px;
+        color: var(--muted);
+        font-weight: 300;
+        padding: 0 4px;
+      }
+
+      /* Trick card */
+      .trick-card {
+        background: var(--surface);
+        border: 0.5px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 20px;
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        transition: all 0.3s;
+      }
+      .trick-card:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+        background: var(--surface2);
+      }
+      .trick-num {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .trick-text {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+      }
+      .trick-note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+        font-family: var(--mono);
+      }
+
+      /* Divider bar */
+      .accent-bar {
+        height: 3px;
+        border-radius: 2px;
+        width: 48px;
+        margin-bottom: 24px;
+      }
+
+      /* Flow diagram */
+      .flow-row {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin: 24px 0;
+      }
+      .flow-node {
+        background: var(--surface);
+        border: 0.5px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        min-width: 110px;
+      }
+      .flow-arrow {
+        font-size: 18px;
+        color: var(--muted);
+        padding: 0 8px;
+        flex-shrink: 0;
+      }
+
+      /* Demo banner */
+      .demo-banner {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        background: rgba(255, 107, 107, 0.1);
+        border: 0.5px solid rgba(255, 107, 107, 0.3);
+        border-radius: 100px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--accent2);
+        letter-spacing: 0.08em;
+        margin-bottom: 20px;
+      }
+      .live-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--accent2);
+        border-radius: 50%;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      /* Slide-specific backgrounds */
+      #s1 {
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 80% 50%,
+            rgba(124, 111, 255, 0.06) 0%,
+            transparent 70%
+          ),
+          var(--bg);
+      }
+      #s2 {
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 20% 60%,
+            rgba(255, 107, 107, 0.05) 0%,
+            transparent 70%
+          ),
+          var(--bg);
+      }
+      #s3 {
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 70% 30%,
+            rgba(78, 205, 196, 0.05) 0%,
+            transparent 70%
+          ),
+          var(--bg);
+      }
+      #s4 {
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 30% 40%,
+            rgba(255, 217, 61, 0.05) 0%,
+            transparent 70%
+          ),
+          var(--bg);
+      }
+      #s5 {
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 80% 60%,
+            rgba(107, 203, 119, 0.05) 0%,
+            transparent 70%
+          ),
+          var(--bg);
+      }
+      #s6 {
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 50% 50%,
+            rgba(247, 147, 30, 0.05) 0%,
+            transparent 70%
+          ),
+          var(--bg);
+      }
+      #s7 {
+        background:
+          radial-gradient(
+            ellipse 80% 60% at 50% 40%,
+            rgba(124, 111, 255, 0.08) 0%,
+            transparent 70%
+          ),
+          var(--bg);
+      }
+
+      /* Animations */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes scaleX {
+        to {
+          transform: scaleX(1);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(1.3);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+
+      .slide-content {
+        animation: fadeUp 0.5s ease both;
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        .slide {
+          padding: 40px 32px;
+        }
+        .content-grid {
+          grid-template-columns: 1fr;
+        }
+        .agenda-preview {
+          display: none;
+        }
+        .seg-number {
+          display: none;
+        }
+        .slide-title {
+          font-size: 32px;
+        }
+      }
+
+      /* Print/fullscreen friendly */
+      @media print {
+        .slide {
+          page-break-after: always;
+          min-height: 100vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+    <div id="progress"></div>
+    <div id="nav"></div>
+    <div id="counter">01 / 08</div>
+    <div id="hint">↑ ↓ arrow keys or scroll to navigate</div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 0: TITLE
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s0">
+      <div class="grid-bg"></div>
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+
+      <div style="position: relative; z-index: 1">
+        <div class="title-eyebrow">Online Session · 2026</div>
+        <div class="title-main">
+          Mastering<br />
+          <span class="line2">Artificial</span><br />
+          <span class="highlight">Intelligence</span>
+        </div>
+        <div class="title-sub">
+          A practical guide to AI tools, prompt engineering, token efficiency,
+          and real-world coding with AI.
+        </div>
+        <div class="title-meta">
+          <div class="meta-item">
+            <span class="meta-label">Duration</span>
+            <span class="meta-value">60–90 min</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Segments</span>
+            <span class="meta-value">6 topics</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Format</span>
+            <span class="meta-value">Live demos</span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="agenda-preview"
+        style="
+          position: absolute;
+          right: 80px;
+          top: 50%;
+          transform: translateY(-50%);
+        "
+      >
+        <div class="agenda-item">
+          <div class="agenda-dot" style="background: #7c6fff"></div>
+          What AI actually is <span class="agenda-num">01</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-dot" style="background: #ff6b6b"></div>
+          Prompting well <span class="agenda-num">02</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-dot" style="background: #4ecdc4"></div>
+          Token efficiency <span class="agenda-num">03</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-dot" style="background: #ffd93d"></div>
+          OpenRouter models <span class="agenda-num">04</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-dot" style="background: #6bcb77"></div>
+          Claude Code <span class="agenda-num">05</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-dot" style="background: #f7931e"></div>
+          Neat AI tricks <span class="agenda-num">06</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 1: WHAT AI ACTUALLY IS
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s1">
+      <div class="seg-number">01</div>
+      <div class="slide-content" style="position: relative; z-index: 1">
+        <div class="seg-label" style="color: var(--accent)">Segment 01</div>
+        <div class="accent-bar" style="background: var(--accent)"></div>
+        <div class="slide-title">What AI<br />actually is</div>
+        <div class="slide-tagline">— and isn't</div>
+
+        <div
+          class="content-grid"
+          style="max-width: 1100px; grid-template-columns: 1.1fr 0.9fr"
+        >
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div class="card" style="border-left: 2px solid var(--accent)">
+              <span class="card-icon">🧠</span>
+              <div class="card-title">The real definition</div>
+              <div class="card-desc">
+                AI = pattern matching on massive data. LLMs
+                <strong style="color: var(--text)"
+                  >predict the next token</strong
+                >
+                — that's literally all. Everything else is capability built on
+                top of that one thing.
+              </div>
+            </div>
+            <div class="card">
+              <span class="card-icon">⚠️</span>
+              <div class="card-title">Why AI makes confident mistakes</div>
+              <div class="card-desc">
+                Hallucinations happen because models sample from probability
+                distributions. They don't "know" — they generate
+                plausible-sounding text. Temperature, sampling, no grounding by
+                default.
+              </div>
+            </div>
+            <div class="card">
+              <span class="card-icon">🔗</span>
+              <div class="card-title">Model vs Tool vs API</div>
+              <div class="card-desc">
+                GPT-4 (model) ≠ ChatGPT (product) ≠ OpenAI API (interface).
+                Claude (model) ≠ Claude.ai (product). Knowing this helps you
+                understand what you're actually using.
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div class="highlight-box" style="margin-bottom: 4px">
+              <div
+                style="
+                  font-family: var(--mono);
+                  font-size: 11px;
+                  letter-spacing: 0.1em;
+                  color: var(--accent);
+                  text-transform: uppercase;
+                  margin-bottom: 10px;
+                "
+              >
+                Key mental model
+              </div>
+              <div style="font-size: 22px; font-weight: 700; line-height: 1.3">
+                AI doesn't<br /><em
+                  style="
+                    font-family: var(--serif);
+                    font-style: italic;
+                    color: var(--accent);
+                  "
+                  >know</em
+                >
+                things.<br /><span
+                  style="font-size: 15px; font-weight: 400; color: var(--muted)"
+                  >It generates plausible text<br />based on training
+                  patterns.</span
+                >
+              </div>
+            </div>
+            <div class="code-block" style="padding-top: 40px">
+              <div class="code-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="code-content">
+                <div><span class="cm">// How an LLM "thinks"</span></div>
+                <div style="margin-top: 8px">
+                  <span class="ck">input:</span>
+                  <span class="cs">"The capital of France is"</span>
+                </div>
+                <div>
+                  <span class="ck">output:</span>
+                  <span class="cs">"Paris"</span>
+                  <span class="cm">// P=94%</span>
+                </div>
+                <div style="margin-top: 8px">
+                  <span class="cm">// NOT lookup → GENERATION</span>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <span class="pill pill-purple">Next-token prediction</span>
+              <span class="pill pill-red">No real memory</span>
+              <span class="pill pill-teal">Pattern matching</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 2: PROMPTING WELL
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s2">
+      <div class="seg-number">02</div>
+      <div class="slide-content" style="position: relative; z-index: 1">
+        <div class="demo-banner">
+          <div class="live-dot"></div>
+          LIVE DEMO
+        </div>
+        <div class="seg-label" style="color: var(--accent2)">Segment 02</div>
+        <div class="accent-bar" style="background: var(--accent2)"></div>
+        <div class="slide-title">How to prompt<br />well</div>
+        <div class="slide-tagline">— the real skill</div>
+
+        <div style="margin-bottom: 28px">
+          <div
+            style="
+              font-family: var(--mono);
+              font-size: 11px;
+              color: var(--muted);
+              letter-spacing: 0.1em;
+              text-transform: uppercase;
+              margin-bottom: 12px;
+            "
+          >
+            The 4-part formula
+          </div>
+          <div class="formula-row">
+            <div
+              class="formula-part"
+              style="
+                background: rgba(124, 111, 255, 0.12);
+                border: 1px solid rgba(124, 111, 255, 0.3);
+                color: var(--accent);
+              "
+            >
+              👤 Role
+            </div>
+            <div class="formula-plus">+</div>
+            <div
+              class="formula-part"
+              style="
+                background: rgba(255, 107, 107, 0.12);
+                border: 1px solid rgba(255, 107, 107, 0.3);
+                color: var(--accent2);
+              "
+            >
+              📋 Context
+            </div>
+            <div class="formula-plus">+</div>
+            <div
+              class="formula-part"
+              style="
+                background: rgba(78, 205, 196, 0.12);
+                border: 1px solid rgba(78, 205, 196, 0.3);
+                color: var(--accent3);
+              "
+            >
+              ✅ Task
+            </div>
+            <div class="formula-plus">+</div>
+            <div
+              class="formula-part"
+              style="
+                background: rgba(255, 217, 61, 0.12);
+                border: 1px solid rgba(255, 217, 61, 0.3);
+                color: var(--accent4);
+              "
+            >
+              📐 Format
+            </div>
+            <div class="formula-plus">=</div>
+            <div
+              class="formula-part"
+              style="
+                background: rgba(107, 203, 119, 0.15);
+                border: 1px solid rgba(107, 203, 119, 0.4);
+                color: var(--accent5);
+                font-size: 14px;
+              "
+            >
+              Great output 🎯
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="content-grid"
+          style="max-width: 1100px; grid-template-columns: 1fr 1fr"
+        >
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 11px;
+                color: var(--accent2);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                margin-bottom: 4px;
+              "
+            >
+              ❌ Vague prompt
+            </div>
+            <div class="code-block" style="padding-top: 40px">
+              <div class="code-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="code-content" style="color: #ff6b6b">
+                "Write code to sort a list"
+              </div>
+            </div>
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 11px;
+                color: var(--accent5);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                margin: 8px 0 4px;
+              "
+            >
+              ✅ Precise prompt
+            </div>
+            <div class="code-block" style="padding-top: 40px">
+              <div class="code-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div
+                class="code-content"
+                style="color: #c3e88d; line-height: 1.8"
+              >
+                <span class="cv">"You are a Python expert.</span><br />
+                <span class="cn"> I have a list of dicts with</span><br />
+                <span class="cn"> 'name' and 'age' keys.</span><br />
+                <span class="cs"> Sort by age descending.</span><br />
+                <span class="cg"> Return only the function,</span><br />
+                <span class="cg"> no explanation."</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div class="card" style="border-left: 2px solid var(--accent2)">
+              <div class="card-title">💡 Tell AI what NOT to do</div>
+              <div class="card-desc">
+                Negative constraints are just as powerful. "Do not include
+                explanations", "don't suggest alternatives", "no markdown".
+                These prevent the most common annoyances.
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">📚 Use examples (few-shot)</div>
+              <div class="card-desc">
+                Show the pattern you want. Input → Output examples in your
+                prompt are the fastest quality upgrade available. AI learns your
+                style instantly from 2–3 examples.
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">🔗 Prompt chaining</div>
+              <div class="card-desc">
+                Break big tasks into smaller sequential prompts instead of one
+                giant one. Each step gets full attention. Step 1 output feeds
+                into Step 2 input.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 3: TOKEN EFFICIENCY
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s3">
+      <div class="seg-number">03</div>
+      <div class="slide-content" style="position: relative; z-index: 1">
+        <div class="seg-label" style="color: var(--accent3)">Segment 03</div>
+        <div class="accent-bar" style="background: var(--accent3)"></div>
+        <div class="slide-title">Token efficiency</div>
+        <div class="slide-tagline">— doing more with less</div>
+
+        <div
+          class="content-grid"
+          style="max-width: 1100px; grid-template-columns: 1.2fr 0.8fr"
+        >
+          <div>
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 11px;
+                color: var(--muted);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                margin-bottom: 12px;
+              "
+            >
+              What is a token?
+            </div>
+            <div class="token-row">
+              <div
+                class="token"
+                style="
+                  background: rgba(78, 205, 196, 0.12);
+                  border-color: rgba(78, 205, 196, 0.4);
+                  color: var(--accent3);
+                "
+              >
+                Chat
+              </div>
+              <div
+                class="token"
+                style="
+                  background: rgba(124, 111, 255, 0.12);
+                  border-color: rgba(124, 111, 255, 0.4);
+                  color: var(--accent);
+                "
+              >
+                GPT
+              </div>
+              <div
+                class="token"
+                style="
+                  background: rgba(255, 107, 107, 0.12);
+                  border-color: rgba(255, 107, 107, 0.4);
+                  color: var(--accent2);
+                "
+              >
+                is
+              </div>
+              <div
+                class="token"
+                style="
+                  background: rgba(255, 217, 61, 0.12);
+                  border-color: rgba(255, 217, 61, 0.4);
+                  color: var(--accent4);
+                "
+              >
+                a
+              </div>
+              <div
+                class="token"
+                style="
+                  background: rgba(107, 203, 119, 0.12);
+                  border-color: rgba(107, 203, 119, 0.4);
+                  color: var(--accent5);
+                "
+              >
+                large
+              </div>
+              <div
+                class="token"
+                style="
+                  background: rgba(247, 147, 30, 0.12);
+                  border-color: rgba(247, 147, 30, 0.4);
+                  color: var(--accent6);
+                "
+              >
+                language
+              </div>
+              <div
+                class="token"
+                style="
+                  background: rgba(78, 205, 196, 0.12);
+                  border-color: rgba(78, 205, 196, 0.4);
+                  color: var(--accent3);
+                "
+              >
+                model
+              </div>
+            </div>
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 12px;
+                color: var(--muted);
+                margin-bottom: 24px;
+              "
+            >
+              Each colored block = 1 token ≈ ¾ word ≈ 4 characters
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div
+                style="
+                  font-family: var(--mono);
+                  font-size: 11px;
+                  color: var(--accent3);
+                  letter-spacing: 0.1em;
+                  text-transform: uppercase;
+                  margin-bottom: 4px;
+                "
+              >
+                5 tricks to cut tokens
+              </div>
+              <div class="trick-card">
+                <div class="trick-num">01</div>
+                <div>
+                  <div class="trick-text">
+                    Use bullet points in prompts, not paragraphs
+                  </div>
+                  <div class="trick-note">→ saves 30–40% tokens on context</div>
+                </div>
+              </div>
+              <div class="trick-card">
+                <div class="trick-num">02</div>
+                <div>
+                  <div class="trick-text">
+                    "Reply in JSON only" — removes all filler text
+                  </div>
+                  <div class="trick-note">
+                    → structured, no preamble, no sign-off
+                  </div>
+                </div>
+              </div>
+              <div class="trick-card">
+                <div class="trick-num">03</div>
+                <div>
+                  <div class="trick-text">
+                    Put stable context in system prompts, not every message
+                  </div>
+                  <div class="trick-note">
+                    → reused automatically across turns
+                  </div>
+                </div>
+              </div>
+              <div class="trick-card">
+                <div class="trick-num">04</div>
+                <div>
+                  <div class="trick-text">
+                    Summarize long docs first, then ask questions
+                  </div>
+                  <div class="trick-note">
+                    "Summarize in 5 bullets, then answer..."
+                  </div>
+                </div>
+              </div>
+              <div class="trick-card">
+                <div class="trick-num">05</div>
+                <div>
+                  <div class="trick-text">
+                    "Be concise. Max 3 sentences." — explicit length control
+                  </div>
+                  <div class="trick-note">
+                    → beats hoping the model is brief
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div class="highlight-box">
+              <div
+                style="
+                  font-family: var(--mono);
+                  font-size: 11px;
+                  color: var(--accent3);
+                  text-transform: uppercase;
+                  letter-spacing: 0.1em;
+                  margin-bottom: 16px;
+                "
+              >
+                Why tokens matter
+              </div>
+              <div
+                class="stat-row"
+                style="flex-direction: column; gap: 20px; margin: 0"
+              >
+                <div class="stat-item">
+                  <div
+                    class="stat-val"
+                    style="color: var(--accent3); font-size: 36px"
+                  >
+                    💸 Cost
+                  </div>
+                  <div class="stat-label">Billed per token used</div>
+                </div>
+                <div class="stat-item">
+                  <div
+                    class="stat-val"
+                    style="color: var(--accent); font-size: 36px"
+                  >
+                    ⚡ Speed
+                  </div>
+                  <div class="stat-label">Fewer tokens = faster</div>
+                </div>
+                <div class="stat-item">
+                  <div
+                    class="stat-val"
+                    style="color: var(--accent2); font-size: 36px"
+                  >
+                    📏 Limit
+                  </div>
+                  <div class="stat-label">Context window is finite</div>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="border: 1px solid rgba(78, 205, 196, 0.2)">
+              <div class="card-title">🔧 Live tool</div>
+              <div
+                class="card-desc"
+                style="
+                  font-family: var(--mono);
+                  color: var(--accent3);
+                  font-size: 12px;
+                "
+              >
+                tiktokenizer.vercel.app
+              </div>
+              <div class="card-desc" style="margin-top: 6px">
+                Paste any text and see exact token count. Great for live demo —
+                show a verbose vs tight prompt side by side.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 4: OPENROUTER
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s4">
+      <div class="seg-number">04</div>
+      <div class="slide-content" style="position: relative; z-index: 1">
+        <div class="demo-banner">
+          <div class="live-dot"></div>
+          LIVE DEMO
+        </div>
+        <div class="seg-label" style="color: var(--accent4)">Segment 04</div>
+        <div class="accent-bar" style="background: var(--accent4)"></div>
+        <div class="slide-title">OpenRouter</div>
+        <div class="slide-tagline">— picking the right model</div>
+
+        <div
+          class="content-grid"
+          style="max-width: 1100px; grid-template-columns: 1fr 1fr"
+        >
+          <div>
+            <div
+              class="highlight-box"
+              style="
+                background: linear-gradient(
+                  135deg,
+                  rgba(255, 217, 61, 0.08),
+                  rgba(247, 147, 30, 0.05)
+                );
+                border-color: rgba(255, 217, 61, 0.2);
+                margin-bottom: 20px;
+              "
+            >
+              <div
+                style="font-size: 15px; font-weight: 600; margin-bottom: 8px"
+              >
+                One API key → 200+ models
+              </div>
+              <div
+                style="font-size: 13px; color: var(--muted); line-height: 1.6"
+              >
+                Claude, GPT-4o, Gemini, Mistral, Llama, Mixtral — all from a
+                single endpoint. Pay per use, no subscriptions.
+              </div>
+            </div>
+
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 11px;
+                color: var(--muted);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                margin-bottom: 12px;
+              "
+            >
+              Model comparison
+            </div>
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Best for</th>
+                  <th>Speed</th>
+                  <th>Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Claude Haiku</td>
+                  <td>Fast tasks, classify</td>
+                  <td class="winner">⚡ Fast</td>
+                  <td class="winner">$ Low</td>
+                </tr>
+                <tr>
+                  <td>Claude Sonnet</td>
+                  <td>Coding, reasoning</td>
+                  <td>✓ Good</td>
+                  <td>$$ Mid</td>
+                </tr>
+                <tr>
+                  <td>Claude Opus</td>
+                  <td>Complex analysis</td>
+                  <td>~ Slower</td>
+                  <td>$$$ High</td>
+                </tr>
+                <tr>
+                  <td>Llama 3.3 70B</td>
+                  <td>Open-source tasks</td>
+                  <td>✓ Good</td>
+                  <td class="winner">$ Free*</td>
+                </tr>
+                <tr>
+                  <td>GPT-4o</td>
+                  <td>Multimodal tasks</td>
+                  <td>✓ Good</td>
+                  <td>$$ Mid</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div class="card" style="border-left: 2px solid var(--accent4)">
+              <span class="card-icon">🎯</span>
+              <div class="card-title">The routing concept</div>
+              <div class="card-desc">
+                Send cheap tasks to cheap models, complex tasks upward.
+                Classification → Haiku. Code review → Sonnet. Architecture
+                decisions → Opus.
+              </div>
+            </div>
+            <div class="card">
+              <span class="card-icon">🆓</span>
+              <div class="card-title">Free tier models</div>
+              <div class="card-desc">
+                Llama 3.3 70B, Mistral 7B, and others have free tiers on
+                OpenRouter. Great for prototyping and learning without spending.
+              </div>
+            </div>
+            <div class="card" style="border: 1px solid rgba(255, 217, 61, 0.2)">
+              <div class="card-title">📊 Live: openrouter.ai/rankings</div>
+              <div class="card-desc">
+                Open this during the session. Run the same prompt on 3 models
+                simultaneously. Audience will immediately grasp the
+                quality/cost/speed tradeoff.
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <span class="pill pill-yellow">200+ models</span>
+              <span class="pill pill-orange">Per-token billing</span>
+              <span class="pill pill-teal">Free tier available</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 5: CLAUDE CODE
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s5">
+      <div class="seg-number">05</div>
+      <div class="slide-content" style="position: relative; z-index: 1">
+        <div class="demo-banner">
+          <div class="live-dot"></div>
+          LIVE DEMO — best one!
+        </div>
+        <div class="seg-label" style="color: var(--accent5)">Segment 05</div>
+        <div class="accent-bar" style="background: var(--accent5)"></div>
+        <div class="slide-title">Claude Code</div>
+        <div class="slide-tagline">— AI coding in practice</div>
+
+        <div
+          class="content-grid"
+          style="max-width: 1100px; grid-template-columns: 1fr 1fr"
+        >
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div class="card" style="border-left: 2px solid var(--accent5)">
+              <span class="card-icon">🖥️</span>
+              <div class="card-title">What Claude Code is</div>
+              <div class="card-desc">
+                Terminal-native coding agent. Reads your whole codebase, runs
+                commands, edits files, runs tests. Agentic — it plans, executes,
+                and iterates on its own.
+              </div>
+            </div>
+            <div class="card">
+              <span class="card-icon">🆚</span>
+              <div class="card-title">vs GitHub Copilot</div>
+              <div class="card-desc">
+                Copilot = autocomplete. Claude Code = agent. It can refactor 10
+                files, run the test suite, fix failures, and commit — all from
+                one prompt.
+              </div>
+            </div>
+
+            <div style="margin-top: 4px">
+              <div
+                style="
+                  font-family: var(--mono);
+                  font-size: 11px;
+                  color: var(--accent5);
+                  letter-spacing: 0.1em;
+                  text-transform: uppercase;
+                  margin-bottom: 10px;
+                "
+              >
+                Power tricks
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 7px">
+                <div class="trick-card">
+                  <div class="trick-num">T1</div>
+                  <div>
+                    <div class="trick-text">
+                      "Read the codebase and tell me what it does"
+                    </div>
+                    <div class="trick-note">
+                      → always start here before any task
+                    </div>
+                  </div>
+                </div>
+                <div class="trick-card">
+                  <div class="trick-num">T2</div>
+                  <div>
+                    <div class="trick-text">CLAUDE.md file in project root</div>
+                    <div class="trick-note">
+                      → persistent instructions for every session
+                    </div>
+                  </div>
+                </div>
+                <div class="trick-card">
+                  <div class="trick-num">T3</div>
+                  <div>
+                    <div class="trick-text">
+                      "Do not write any code yet. Explain your plan first."
+                    </div>
+                    <div class="trick-note">
+                      → review before execution, catch mistakes early
+                    </div>
+                  </div>
+                </div>
+                <div class="trick-card">
+                  <div class="trick-num">T4</div>
+                  <div>
+                    <div class="trick-text">
+                      "After each working change, commit with a clear message"
+                    </div>
+                    <div class="trick-note">
+                      → always keep git as your safety net
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 11px;
+                color: var(--muted);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                margin-bottom: 4px;
+              "
+            >
+              Best use cases
+            </div>
+            <div
+              class="content-grid"
+              style="grid-template-columns: 1fr 1fr; gap: 10px; max-width: 100%"
+            >
+              <div class="card" style="padding: 14px 16px">
+                <div class="card-icon" style="font-size: 16px">♻️</div>
+                <div class="card-title" style="font-size: 13px">
+                  Refactoring
+                </div>
+                <div class="card-desc" style="font-size: 12px">
+                  Large file cleanup, rename patterns, restructure modules
+                </div>
+              </div>
+              <div class="card" style="padding: 14px 16px">
+                <div class="card-icon" style="font-size: 16px">🧪</div>
+                <div class="card-title" style="font-size: 13px">
+                  Write tests
+                </div>
+                <div class="card-desc" style="font-size: 12px">
+                  Unit, integration, edge case generation
+                </div>
+              </div>
+              <div class="card" style="padding: 14px 16px">
+                <div class="card-icon" style="font-size: 16px">📖</div>
+                <div class="card-title" style="font-size: 13px">
+                  Explain legacy
+                </div>
+                <div class="card-desc" style="font-size: 12px">
+                  Old, undocumented code made clear
+                </div>
+              </div>
+              <div class="card" style="padding: 14px 16px">
+                <div class="card-icon" style="font-size: 16px">🐛</div>
+                <div class="card-title" style="font-size: 13px">
+                  Debug errors
+                </div>
+                <div class="card-desc" style="font-size: 12px">
+                  Paste stack trace, get fix + explanation
+                </div>
+              </div>
+            </div>
+
+            <div class="code-block" style="padding-top: 42px; flex: 1">
+              <div class="code-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div
+                class="code-content"
+                style="font-size: 12px; line-height: 1.8"
+              >
+                <div>
+                  <span class="cm"># terminal — inside your project</span>
+                </div>
+                <div>
+                  <span class="cv">$ </span><span class="cs">claude</span>
+                </div>
+                <div style="margin-top: 8px">
+                  <span class="cg">Claude:</span>
+                  <span class="cm">Reading codebase...</span>
+                </div>
+                <div style="margin-top: 4px">
+                  <span class="cv">> </span
+                  ><span class="cs">"Refactor auth.py to use</span>
+                </div>
+                <div><span class="cs"> async/await. Write tests.</span></div>
+                <div><span class="cs"> Commit when passing."</span></div>
+                <div style="margin-top: 8px">
+                  <span class="cg">Claude:</span>
+                  <span class="cm">Planning changes...</span>
+                </div>
+                <div>
+                  <span class="cg">Claude:</span>
+                  <span class="cm">Editing auth.py...</span>
+                </div>
+                <div>
+                  <span class="cg">Claude:</span>
+                  <span class="cm">Running pytest... ✓</span>
+                </div>
+                <div>
+                  <span class="cg">Claude:</span>
+                  <span class="cm">Committed: "refactor: auth async"</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 6: NEAT AI TRICKS
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s6">
+      <div class="seg-number">06</div>
+      <div class="slide-content" style="position: relative; z-index: 1">
+        <div class="seg-label" style="color: var(--accent6)">Segment 06</div>
+        <div class="accent-bar" style="background: var(--accent6)"></div>
+        <div class="slide-title">Neat AI tricks</div>
+        <div class="slide-tagline">— rapid fire round 🔥</div>
+
+        <div
+          class="content-grid"
+          style="max-width: 1100px; grid-template-columns: 1fr 1fr; gap: 10px"
+        >
+          <div class="trick-card" style="border-left: 2px solid var(--accent6)">
+            <div style="font-size: 20px; flex-shrink: 0">🦆</div>
+            <div>
+              <div class="trick-text">The rubber duck trick</div>
+              <div class="trick-note">
+                Explain your bug to AI like it's a person. Forces clarity, often
+                reveals the answer.
+              </div>
+            </div>
+          </div>
+          <div class="trick-card">
+            <div style="font-size: 20px; flex-shrink: 0">🔄</div>
+            <div>
+              <div class="trick-text">
+                "Critique your own output. Improve it."
+              </div>
+              <div class="trick-note">
+                Asking AI to self-review raises quality significantly on first
+                try.
+              </div>
+            </div>
+          </div>
+          <div class="trick-card">
+            <div style="font-size: 20px; flex-shrink: 0">📚</div>
+            <div>
+              <div class="trick-text">AI as documentation search</div>
+              <div class="trick-note">
+                "How does X work in library Y?" — faster than reading docs, with
+                examples.
+              </div>
+            </div>
+          </div>
+          <div class="trick-card">
+            <div style="font-size: 20px; flex-shrink: 0">🧪</div>
+            <div>
+              <div class="trick-text">
+                "Give me 10 edge cases for this function"
+              </div>
+              <div class="trick-note">
+                AI finds cases you'd never think of. Saves QA hours.
+              </div>
+            </div>
+          </div>
+          <div class="trick-card">
+            <div style="font-size: 20px; flex-shrink: 0">🎭</div>
+            <div>
+              <div class="trick-text">The persona trick</div>
+              <div class="trick-note">
+                "You are a senior engineer reviewing this PR. Be harsh." — gets
+                real feedback.
+              </div>
+            </div>
+          </div>
+          <div class="trick-card">
+            <div style="font-size: 20px; flex-shrink: 0">🎓</div>
+            <div>
+              <div class="trick-text">Socratic learning mode</div>
+              <div class="trick-note">
+                "Give me a quiz on this topic to test my understanding." —
+                active recall > reading.
+              </div>
+            </div>
+          </div>
+          <div class="trick-card">
+            <div style="font-size: 20px; flex-shrink: 0">⬇️</div>
+            <div>
+              <div class="trick-text">Translate complexity</div>
+              <div class="trick-note">
+                "Explain this to a junior dev in 3 bullets." — forces
+                simplification.
+              </div>
+            </div>
+          </div>
+          <div class="trick-card">
+            <div style="font-size: 20px; flex-shrink: 0">🔧</div>
+            <div>
+              <div class="trick-text">Structured output pipelines</div>
+              <div class="trick-note">
+                JSON → spreadsheet. Markdown → docs. AI as data transformer.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     SLIDE 7: CLOSING
+════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s7">
+      <div class="orb orb1" style="opacity: 0.7"></div>
+      <div class="orb orb2" style="opacity: 0.6"></div>
+      <div class="orb orb3" style="opacity: 0.5"></div>
+      <div class="grid-bg"></div>
+
+      <div
+        style="
+          position: relative;
+          z-index: 1;
+          text-align: center;
+          max-width: 700px;
+          margin: 0 auto;
+        "
+      >
+        <div
+          style="
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 24px;
+          "
+        >
+          That's a wrap
+        </div>
+        <div
+          style="
+            font-size: clamp(40px, 6vw, 80px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+          "
+        >
+          Start small.<br />
+          <span
+            style="
+              font-family: var(--serif);
+              font-style: italic;
+              color: transparent;
+              -webkit-text-stroke: 1px rgba(240, 239, 248, 0.4);
+            "
+            >Experiment often.</span
+          >
+        </div>
+        <div
+          style="
+            font-size: 17px;
+            color: var(--muted);
+            line-height: 1.6;
+            max-width: 480px;
+            margin: 0 auto 48px;
+          "
+        >
+          AI is a tool that rewards curious people who actually use it. The best
+          way to learn is to break things.
+        </div>
+
+        <div
+          style="
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+          "
+        >
+          <div
+            style="
+              background: var(--surface);
+              border: 0.5px solid var(--border);
+              border-radius: 10px;
+              padding: 14px 20px;
+              text-align: left;
+            "
+          >
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 10px;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                margin-bottom: 6px;
+              "
+            >
+              Try today
+            </div>
+            <div style="font-size: 14px; font-weight: 600">claude.ai</div>
+          </div>
+          <div
+            style="
+              background: var(--surface);
+              border: 0.5px solid var(--border);
+              border-radius: 10px;
+              padding: 14px 20px;
+              text-align: left;
+            "
+          >
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 10px;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                margin-bottom: 6px;
+              "
+            >
+              Model router
+            </div>
+            <div style="font-size: 14px; font-weight: 600">openrouter.ai</div>
+          </div>
+          <div
+            style="
+              background: var(--surface);
+              border: 0.5px solid var(--border);
+              border-radius: 10px;
+              padding: 14px 20px;
+              text-align: left;
+            "
+          >
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 10px;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                margin-bottom: 6px;
+              "
+            >
+              Token counter
+            </div>
+            <div style="font-size: 14px; font-weight: 600">
+              tiktokenizer.vercel.app
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--surface);
+              border: 0.5px solid var(--border);
+              border-radius: 10px;
+              padding: 14px 20px;
+              text-align: left;
+            "
+          >
+            <div
+              style="
+                font-family: var(--mono);
+                font-size: 10px;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                margin-bottom: 6px;
+              "
+            >
+              Coding agent
+            </div>
+            <div style="font-size: 14px; font-weight: 600">
+              Claude Code (terminal)
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="font-family: var(--mono); font-size: 13px; color: var(--muted)"
+        >
+          Questions? 🙋
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ JS ═══ -->
+    <script>
+      const slides = document.querySelectorAll(".slide");
+      const navEl = document.getElementById("nav");
+      const progressEl = document.getElementById("progress");
+      const counterEl = document.getElementById("counter");
+      let current = 0;
+
+      // Build nav dots
+      slides.forEach((_, i) => {
+        const dot = document.createElement("div");
+        dot.className = "nav-dot" + (i === 0 ? " active" : "");
+        dot.onclick = () => slides[i].scrollIntoView({ behavior: "smooth" });
+        navEl.appendChild(dot);
+      });
+
+      // Track active slide
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              current = [...slides].indexOf(e.target);
+              document
+                .querySelectorAll(".nav-dot")
+                .forEach((d, i) => d.classList.toggle("active", i === current));
+              progressEl.style.width =
+                (current / (slides.length - 1)) * 100 + "%";
+              counterEl.textContent =
+                String(current + 1).padStart(2, "0") +
+                " / " +
+                String(slides.length).padStart(2, "0");
+            }
+          });
+        },
+        { threshold: 0.5 },
+      );
+      slides.forEach((s) => observer.observe(s));
+
+      // Keyboard navigation
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") {
+          e.preventDefault();
+          if (current < slides.length - 1)
+            slides[current + 1].scrollIntoView({ behavior: "smooth" });
+        }
+        if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (current > 0)
+            slides[current - 1].scrollIntoView({ behavior: "smooth" });
+        }
+      });
+
+      // Cursor
+      const cursor = document.getElementById("cursor");
+      const ring = document.getElementById("cursorRing");
+      let mx = 0,
+        my = 0,
+        rx = 0,
+        ry = 0;
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+      function animCursor() {
+        cursor.style.left = mx + "px";
+        cursor.style.top = my + "px";
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + "px";
+        ring.style.top = ry + "px";
+        requestAnimationFrame(animCursor);
+      }
+      animCursor();
+
+      // Init progress
+      progressEl.style.width = "0%";
+    </script>
+  </body>
+</html>
